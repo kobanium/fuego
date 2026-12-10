@@ -6,7 +6,6 @@
 #include "SgSystem.h"
 #include "GoBoard.h"
 
-#include <boost/static_assert.hpp>
 #include <algorithm>
 #include "GoInit.h"
 #include "SgNbIterator.h"

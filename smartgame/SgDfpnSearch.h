@@ -13,7 +13,7 @@
 
 #include <limits>
 #include <ostream>
-#include <boost/scoped_ptr.hpp>
+#include <memory>
 
 typedef std::vector<SgMove> PointSequence;
 

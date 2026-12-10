@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_simpleplayers.a
 
 libfuego_simpleplayers_a_SOURCES = \
@@ -33,7 +35,6 @@ SpSimplePlayer.h \
 SpUtil.h
 
 libfuego_simpleplayers_a_CPPFLAGS = \
-$(BOOST_CPPFLAGS) \
 -I@top_srcdir@/gtpengine \
 -I@top_srcdir@/smartgame \
 -I@top_srcdir@/go

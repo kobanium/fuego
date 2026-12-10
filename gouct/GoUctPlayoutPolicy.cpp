@@ -6,7 +6,7 @@
 #include "GoUctPlayoutPolicy.h"
 
 #include <algorithm>
-#include <boost/io/ios_state.hpp>
+#include "SgStreamFormat.h"
 
 //----------------------------------------------------------------------------
 
@@ -25,7 +25,7 @@ GoUctPlayoutPolicyParam::GoUctPlayoutPolicyParam()
 
 const char* GoUctPlayoutPolicyTypeStr(GoUctPlayoutPolicyType type)
 {
-    BOOST_STATIC_ASSERT(_GOUCT_NU_DEFAULT_PLAYOUT_TYPE == 13);
+    static_assert(_GOUCT_NU_DEFAULT_PLAYOUT_TYPE == 13);
     switch (type)
     {
     case GOUCT_FILLBOARD:
@@ -71,7 +71,7 @@ void GoUctPlayoutPolicyStat::Clear()
 
 void GoUctPlayoutPolicyStat::Write(std::ostream& out) const
 {
-    boost::io::ios_all_saver saver(out);
+    SgStreamFormat saver(out);
     out << std::fixed << std::setprecision(2)
         << SgWriteLabel("NuMoves") << m_nuMoves << '\n';
     for (int i = 0; i < _GOUCT_NU_DEFAULT_PLAYOUT_TYPE; ++i)

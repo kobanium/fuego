@@ -7,7 +7,7 @@
 
 #include <iostream>
 #include <string>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include "SgMove.h"
 #include "SgUctValue.h"
 
@@ -71,7 +71,7 @@ public:
     virtual bool CheckAbort() = 0;
 };
 
-typedef boost::shared_ptr<SgMpiSynchronizer> SgMpiSynchronizerHandle;
+typedef std::shared_ptr<SgMpiSynchronizer> SgMpiSynchronizerHandle;
 
 //----------------------------------------------------------------------------
 

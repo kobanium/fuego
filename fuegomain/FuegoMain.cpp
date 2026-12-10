@@ -6,15 +6,11 @@
 #include "SgSystem.h"
 
 #include <iostream>
-#include <boost/foreach.hpp>
-#include <boost/format.hpp>
-#include <boost/filesystem/path.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/program_options/options_description.hpp>
 #include <boost/program_options/cmdline.hpp>
 #include <boost/program_options/variables_map.hpp>
 #include <boost/program_options/parsers.hpp>
-#include <boost/utility.hpp>
 #include "FuegoMainEngine.h"
 #include "FuegoMainUtil.h"
 #include "GoInit.h"
@@ -23,7 +19,7 @@
 #include "SgInit.h"
 #include "SgPlatform.h"
 
-using boost::filesystem::path;
+using std::filesystem::path;
 using std::ostream;
 using std::string;
 using std::vector;
@@ -40,7 +36,7 @@ path GetProgramDir(const char* programPath)
 {
     if (programPath == 0)
         return "";
-    return path(programPath).branch_path();
+    return path(programPath).parent_path();
 }
 
 path GetTopSourceDir()
@@ -193,8 +189,7 @@ int main(int argc, char** argv)
                 string file = options.m_inputFiles[i];
                 std::ifstream fin(file.c_str());
                 if (! fin)
-                    throw SgException(boost::format("Error file '%1%'") 
-                    				  % file);
+                    throw SgException("Error file '" + file + "'");
                 GtpInputStream in(fin);
                 GtpOutputStream out(std::cout);
                 engine.MainLoop(in, out);

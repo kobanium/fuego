@@ -34,9 +34,9 @@ template<class BOARD>
 inline int GoPatternBase::EBWCodeOfPoint(const BOARD& bd, SgPoint p)
 {
     SG_ASSERT(bd.IsValidPoint(p));
-    BOOST_STATIC_ASSERT(SG_BLACK == 0);
-    BOOST_STATIC_ASSERT(SG_WHITE == 1);
-    BOOST_STATIC_ASSERT(SG_EMPTY == 2);
+    static_assert(SG_BLACK == 0);
+    static_assert(SG_WHITE == 1);
+    static_assert(SG_EMPTY == 2);
     return bd.GetColor(p);
 }
 

@@ -33,7 +33,7 @@ public:
         PLAYER.
         @param book */
     GoUctBookBuilderCommands(const GoBoard& bd, GoPlayer*& player,
-                             boost::scoped_ptr<GoAutoBook>& book);
+                             std::unique_ptr<GoAutoBook>& book);
 
     void AddGoGuiAnalyzeCommands(GtpCommand& cmd);
 
@@ -89,7 +89,7 @@ private:
 
     GoPlayer*& m_player;
 
-    boost::scoped_ptr<GoAutoBook>& m_book;
+    std::unique_ptr<GoAutoBook>& m_book;
 
     GoUctBookBuilder<PLAYER> m_bookBuilder;
 
@@ -113,7 +113,7 @@ private:
 template<class PLAYER>
 GoUctBookBuilderCommands<PLAYER>
 ::GoUctBookBuilderCommands(const GoBoard& bd, GoPlayer*& player,
-                           boost::scoped_ptr<GoAutoBook>& book)
+                           std::unique_ptr<GoAutoBook>& book)
 : m_bd(bd),
     m_player(player),
     m_book(book),

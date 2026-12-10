@@ -17,9 +17,6 @@ fuego_test_LDADD = \
 ../smartgame/libfuego_smartgame.a \
 ../gtpengine/libfuego_gtpengine.a \
 $(BOOST_PROGRAM_OPTIONS_LIB) \
-$(BOOST_SYSTEM_LIB) \
-$(BOOST_FILESYSTEM_LIB) \
-$(BOOST_THREAD_LIB) \
 $(PTHREAD_LIBS)
 
 fuego_test_DEPENDENCIES = \

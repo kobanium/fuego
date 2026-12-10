@@ -6,13 +6,12 @@
 #include "SgSystem.h"
 #include "GoUctEstimatorStat.h"
 
-#include <boost/format.hpp>
+#include <iomanip>
 #include "GoModBoard.h"
 #include "GoUctSearch.h"
 #include "SgDebug.h"
 #include "SgUctTreeUtil.h"
 
-using boost::format;
 
 //----------------------------------------------------------------------------
 
@@ -52,21 +51,13 @@ void GoUctEstimatorStat::Compute(GoUctSearch& search,
                 SgUctTreeUtil::FindChildWithMove(tree, tree.Root(), p);
             if (child == 0)
                 continue; // Root may not have been expanded yet
-            out << (format("%1$d\t"
-                       "%2$.2f\t"
-                       "%3$d\t"
-                       "%4$.2f\t"
-                       "%5$d\t"
-                       "%6$.2f\n"
-                       )
-                % n // 1
-                % trueValues[p] // 2
-                % child->MoveCount() // 3
-                % (child->HasMean() ?
-                   SgUctSearch::InverseEstimate(child->Mean()) : 0) // 4
-                % child->RaveCount() // 5
-                % (child->HasRaveValue() ? child->RaveValue() : 0) // 6
-                );
+            out << n << '\t' << std::fixed << std::setprecision(2)
+                << trueValues[p] << '\t' << std::setprecision(0)
+                << child->MoveCount() << '\t' << std::setprecision(2)
+                << (child->HasMean() ? SgUctSearch::InverseEstimate(child->Mean()) : 0)
+                << '\t' << std::defaultfloat << std::setprecision(6)
+                << child->RaveCount() << '\t' << std::fixed << std::setprecision(2)
+                << (child->HasRaveValue() ? child->RaveValue() : 0) << '\n';
             }
         }
     }

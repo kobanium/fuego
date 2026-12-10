@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_features.a
 
 libfuego_features_a_SOURCES = \
@@ -16,7 +18,6 @@ FePattern.h \
 FePatternBase.h
 
 libfuego_features_a_CPPFLAGS = \
-$(BOOST_CPPFLAGS) \
 -I@top_srcdir@/gtpengine \
 -I@top_srcdir@/smartgame \
 -I@top_srcdir@/go

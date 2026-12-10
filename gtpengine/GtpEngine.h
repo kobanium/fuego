@@ -3,9 +3,6 @@
     Basic implementation of the Go Text Protocol (GTP).
 
     Depends only on the standard C++ library for maximum reusability.
-    If ponder or interrupt functionality is enabled by setting the macros
-    GTPENGINE_PONDER and/or GTPENGINE_INTERRUPT to 1, the Boost.Thread library
-    is also needed.
 
     GtpEngine implements a GTP engine with some basic commands. This class
     is typically used as a base class for other GTP engines.
@@ -45,7 +42,6 @@
     Ponder(), InitPonder() and StopPonder(), which will be called while
     waiting for the next command. This can be used for thinking during the
     opponent's time.
-    Enabling this macro adds a dependency on the Boost.Thread library.
     @see GtpEngine::Ponder() */
 #define GTPENGINE_PONDER 1
 #endif
@@ -54,7 +50,6 @@
 /** Macro for enabling interrupt ability.
     If this macro is enabled, GtpEngine has the additional function
     Interrupt() to interrupt a running command.
-    Enabling this macro adds a dependency on the Boost.Thread library.
     @see GtpEngine::Interrupt() */
 #define GTPENGINE_INTERRUPT 1
 #endif
@@ -637,8 +632,7 @@ public:
         read function after a quit.
 
         If a way is found to interrupt the read thread during the execution
-        of the blocking std::getline (maybe in a future version of
-        Boost.Thread), this function could also be called in other GTP
+        of the blocking std::getline, this function could also be called in other GTP
         commands.
         @see MainLoop() */
     void SetQuit();

@@ -11,17 +11,10 @@
 #include <fstream>
 
 #if GTPENGINE_PONDER || GTPENGINE_INTERRUPT
-#include <boost/thread/barrier.hpp>
-#include <boost/thread/condition.hpp>
-#include <boost/thread/mutex.hpp>
-#include <boost/thread/thread.hpp>
-#include <boost/thread/xtime.hpp>
+#include "FuegoEvent.h"
+#include <thread>
+#include <chrono>
 
-using boost::barrier;
-using boost::condition;
-using boost::thread;
-using boost::xtime;
-using boost::xtime_get;
 #endif
 
 using std::string;
@@ -111,20 +104,6 @@ void Trim(string& str)
 
 //----------------------------------------------------------------------------
 
-#if GTPENGINE_PONDER || GTPENGINE_INTERRUPT
-
-/** Utility functions for Boost.Thread. */
-namespace {
-
-void Notify(boost::mutex& aMutex, condition& aCondition)
-{
-    boost::mutex::scoped_lock lock(aMutex);
-    aCondition.notify_all();
-}
-
-} // namespace
-
-#endif // GTPENGINE_PONDER || GTPENGINE_INTERRUPT
 
 //----------------------------------------------------------------------------
 
@@ -163,22 +142,14 @@ private:
 
     GtpEngine& m_engine;
 
-    barrier m_threadReady;
+    FuegoEvent m_startPonder;
 
-    boost::mutex m_startPonderMutex;
-
-    boost::mutex m_ponderFinishedMutex;
-
-    condition m_startPonder;
-
-    condition m_ponderFinished;
-
-    boost::mutex::scoped_lock m_ponderFinishedLock;
+    FuegoEvent m_ponderFinished;
 
     /** The thread to run the ponder function.
         Order dependency: must be constructed as the last member, because the
         constructor starts the thread. */
-    boost::thread m_thread;
+    std::thread m_thread;
 };
 
 PonderThread::Function::Function(PonderThread& ponderThread)
@@ -187,44 +158,38 @@ PonderThread::Function::Function(PonderThread& ponderThread)
 
 void PonderThread::Function::operator()()
 {
-    boost::mutex::scoped_lock lock(m_ponderThread.m_startPonderMutex);
-    m_ponderThread.m_threadReady.wait();
     while (true)
     {
-        m_ponderThread.m_startPonder.wait(lock);
+        m_ponderThread.m_startPonder.wait();
         GtpEngine& engine = m_ponderThread.m_engine;
         if (engine.IsQuitSet())
             return;
         engine.Ponder();
-        Notify(m_ponderThread.m_ponderFinishedMutex,
-               m_ponderThread.m_ponderFinished);
+        m_ponderThread.m_ponderFinished.notify();
     }
 }
 
 PonderThread::PonderThread(GtpEngine& engine)
     : m_engine(engine),
-      m_threadReady(2),
-      m_ponderFinishedLock(m_ponderFinishedMutex),
       m_thread(Function(*this))
 {
-    m_threadReady.wait();
 }
 
 void PonderThread::StartPonder()
 {
     m_engine.InitPonder();
-    Notify(m_startPonderMutex, m_startPonder);
+    m_startPonder.notify();
 }
 
 void PonderThread::StopPonder()
 {
     m_engine.StopPonder();
-    m_ponderFinished.wait(m_ponderFinishedLock);
+    m_ponderFinished.wait();
 }
 
 void PonderThread::Quit()
 {
-    Notify(m_startPonderMutex, m_startPonder);
+    m_startPonder.notify();
     m_thread.join();
 }
 
@@ -276,22 +241,14 @@ private:
 
     bool m_isStreamGood;
 
-    barrier m_threadReady;
+    FuegoEvent m_waitCommand;
 
-    boost::mutex m_waitCommandMutex;
-
-    condition m_waitCommand;
-
-    boost::mutex m_commandReceivedMutex;
-
-    condition m_commandReceived;
-
-    boost::mutex::scoped_lock m_commandReceivedLock;
+    FuegoEvent m_commandReceived;
 
     /** The thread to run the read command function.
         Order dependency: must be constructed as the last member, because the
         constructor starts the thread. */
-    boost::thread m_thread;
+    std::thread m_thread;
 };
 
 ReadThread::Function::Function(ReadThread& readThread)
@@ -300,8 +257,6 @@ ReadThread::Function::Function(ReadThread& readThread)
 
 void ReadThread::Function::operator()()
 {
-    boost::mutex::scoped_lock lock(m_readThread.m_waitCommandMutex);
-    m_readThread.m_threadReady.wait();
     GtpEngine& engine = m_readThread.m_engine;
     GtpInputStream& in = m_readThread.m_in;
     string line;
@@ -317,11 +272,10 @@ void ReadThread::Function::operator()()
             else if (IsCommandLine(line))
                 break;
         }
-        m_readThread.m_waitCommand.wait(lock);
+        m_readThread.m_waitCommand.wait();
         m_readThread.m_isStreamGood = ! in.EndOfInput();
         m_readThread.m_line = line;
-        Notify(m_readThread.m_commandReceivedMutex,
-               m_readThread.m_commandReceived);
+        m_readThread.m_commandReceived.notify();
         if (in.EndOfInput())
             return;
         // See comment at GtpEngine::SetQuit
@@ -344,10 +298,7 @@ void ReadThread::Function::ExecuteSleepLine(const string& line)
     if (seconds > 0)
     {
         std::cerr << "GtpEngine: sleep " << seconds << '\n';
-        xtime time;
-        xtime_get(&time, boost::TIME_UTC_);
-        time.sec += seconds;
-        thread::sleep(time);
+        std::this_thread::sleep_for(std::chrono::seconds(seconds));
         std::cerr << "GtpEngine: sleep done\n";
     }
 }
@@ -360,17 +311,14 @@ void ReadThread::JoinThread()
 ReadThread::ReadThread(GtpInputStream& in, GtpEngine& engine)
     : m_in(in),
       m_engine(engine),
-      m_threadReady(2),
-      m_commandReceivedLock(m_commandReceivedMutex),
       m_thread(Function(*this))
 {
-    m_threadReady.wait();
 }
 
 bool ReadThread::ReadCommand(GtpCommand& cmd)
 {
-    Notify(m_waitCommandMutex, m_waitCommand);
-    m_commandReceived.wait(m_commandReceivedLock);
+    m_waitCommand.notify();
+    m_commandReceived.wait();
     if (! m_isStreamGood)
         return false;
     cmd.Init(m_line);

@@ -6,8 +6,6 @@
 #include "SgSystem.h"
 #include "FuegoTestEngine.h"
 
-#include <boost/preprocessor/stringize.hpp>
-#include <boost/algorithm/string.hpp>
 #include "GoGtpCommandUtil.h"
 #include "GoGtpExtraCommands.h"
 #include "SpAveragePlayer.h"
@@ -23,7 +21,6 @@
 #include "SpSafePlayer.h"
 
 using std::string;
-using boost::trim_copy;
 
 //----------------------------------------------------------------------------
 
@@ -83,7 +80,10 @@ void FuegoTestEngine::CmdParam(GtpCommand& cmd)
         {
             try
             {
-                string id = trim_copy(cmd.RemainingLine(0));
+                string id = cmd.RemainingLine(0);
+                const char* whitespace = " \t\r\n\f\v";
+                id.erase(0, id.find_first_not_of(whitespace));
+                id.erase(id.find_last_not_of(whitespace) + 1);
                 if (id == "<none>")
                     id = "";
                 SetPlayer(id);
@@ -103,7 +103,7 @@ void FuegoTestEngine::CmdParam(GtpCommand& cmd)
 void FuegoTestEngine::CmdVersion(GtpCommand& cmd)
 {
 #ifdef VERSION
-    cmd << BOOST_PP_STRINGIZE(VERSION);
+    cmd << '"' << VERSION << '"';
 #else
     cmd << "(" __DATE__ ")";
 #endif

@@ -68,7 +68,6 @@
 #include <cstdlib>
 #include <iosfwd>
 #include <string>
-#include <boost/static_assert.hpp>
 #include "SgArray.h"
 #include "SgMove.h"
 #include "SgUtil.h"
@@ -91,8 +90,8 @@ const int SG_MIN_SIZE = 2;
         of a disagreement on array sizes. */
     const int SG_MAX_SIZE = 19;
 #else
-    BOOST_STATIC_ASSERT(SG_DEFINE_MAX_SIZE >= SG_MIN_SIZE);
-    BOOST_STATIC_ASSERT(SG_DEFINE_MAX_SIZE <= 25);
+    static_assert(SG_DEFINE_MAX_SIZE >= SG_MIN_SIZE);
+    static_assert(SG_DEFINE_MAX_SIZE <= 25);
 
     const int SG_MAX_SIZE = SG_DEFINE_MAX_SIZE;
 #endif

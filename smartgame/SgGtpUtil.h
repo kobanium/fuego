@@ -6,7 +6,7 @@
 #ifndef SG_GTPUTIL_H
 #define SG_GTPUTIL_H
 
-#include <boost/io/ios_state.hpp>
+#include "SgStreamFormat.h"
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -68,7 +68,7 @@ inline SgRGB operator*(float f, const SgRGB& color)
 /** Output to stream in the format rrggbb used by GoGui cboard */
 inline std::ostream& operator<<(std::ostream& stream, const SgRGB& color)
 {
-    boost::io::ios_flags_saver saver(stream);
+    SgStreamFormat saver(stream);
     stream << '#' << std::hex << std::setfill('0')
            << std::setw(2) << int(color.m_r)
            << std::setw(2) << int(color.m_g)

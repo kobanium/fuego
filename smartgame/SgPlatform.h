@@ -5,7 +5,7 @@
 #ifndef SG_PLATFORM_H
 #define SG_PLATFORM_H
 
-#include <boost/filesystem/path.hpp>
+#include <filesystem>
 #include <cstddef>
 
 //----------------------------------------------------------------------------
@@ -17,16 +17,16 @@ namespace SgPlatform
     std::string GetDataFileNativePath(const std::string& filename);
 
     /** @see SetProgramDir */
-    const boost::filesystem::path& GetProgramDir();
+    const std::filesystem::path& GetProgramDir();
 
     /** @see SetTopSourceDir */
-    const boost::filesystem::path& GetTopSourceDir();
+    const std::filesystem::path& GetTopSourceDir();
 
     /** Set the program directory. Should be called by main(). */
-    void SetProgramDir(const boost::filesystem::path& dir);
+    void SetProgramDir(const std::filesystem::path& dir);
 
     /** Set the top-level source directory (fuego). */
-    void SetTopSourceDir(const boost::filesystem::path& dir);
+    void SetTopSourceDir(const std::filesystem::path& dir);
 
     /** Get total amount of memory available on the system.
         @return The total memory in bytes or 0 if the memory cannot be

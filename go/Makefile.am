@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_go.a
 
 libfuego_go_a_SOURCES = \
@@ -99,7 +101,6 @@ GoTimeControl.h \
 GoUtil.h
 
 libfuego_go_a_CPPFLAGS = \
-$(BOOST_CPPFLAGS) \
 -I@top_srcdir@/gtpengine \
 -I@top_srcdir@/smartgame
 

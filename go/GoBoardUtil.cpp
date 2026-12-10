@@ -629,8 +629,8 @@ void GoBoardUtil::RegionCode(const GoBoard& bd,
                              const SgVector<SgPoint>& region,
                              SgHashCode* c)
 {
-    BOOST_STATIC_ASSERT(SG_BLACK < 2);
-    BOOST_STATIC_ASSERT(SG_WHITE < 2);
+    static_assert(SG_BLACK < 2);
+    static_assert(SG_WHITE < 2);
 
     c->Clear();
     for (SgVectorIterator<SgPoint> it(region); it; ++it)

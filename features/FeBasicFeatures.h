@@ -11,7 +11,7 @@
 
 #include <bitset>
 #include <iosfwd>
-#include <boost/array.hpp>
+#include <array>
 #include "FeFeatureWeights.h"
 #include "GoBoardUtil.h"
 #include "GoEvalArray.h"
@@ -241,9 +241,9 @@ const int INVALID_PATTERN_INDEX = -1;
 
 const size_t MAX_ACTIVE_LENGTH = 20;
 
-typedef boost::array<int, MAX_ACTIVE_LENGTH> FeActiveArray;
+typedef std::array<int, MAX_ACTIVE_LENGTH> FeActiveArray;
 
-typedef boost::array<int, MAX_ACTIVE_LENGTH>::const_iterator FeActiveIterator;
+typedef std::array<int, MAX_ACTIVE_LENGTH>::const_iterator FeActiveIterator;
 
 //----------------------------------------------------------------------------
 

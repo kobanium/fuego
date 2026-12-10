@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_gtpengine.a
 
 libfuego_gtpengine_a_SOURCES = \
@@ -6,10 +8,10 @@ GtpInputStream.cpp \
 GtpOutputStream.cpp
 
 noinst_HEADERS = \
+FuegoEvent.h \
+FuegoBarrier.h \
 GtpEngine.h \
 GtpInputStream.h \
 GtpOutputStream.h
-
-libfuego_gtpengine_a_CPPFLAGS = $(BOOST_CPPFLAGS)
 
 DISTCLEANFILES = *~

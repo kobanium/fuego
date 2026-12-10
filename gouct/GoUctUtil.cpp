@@ -7,14 +7,12 @@
 
 #include <iomanip>
 #include <iostream>
-#include <boost/io/ios_state.hpp>
-#include <boost/format.hpp>
+#include "SgStreamFormat.h"
 #include "SgBWSet.h"
 #include "SgPointSet.h"
 #include "SgProp.h"
 #include "SgUctSearch.h"
 
-using boost::format;
 using SgPointUtil::PointToString;
 using SgPointUtil::Pt;
 using SgPropUtil::PointToSgfString;
@@ -138,14 +136,15 @@ void GoUctUtil::GfxBestMove(const SgUctSearch& search, SgBlackWhite toPlay,
 void GoUctUtil::GfxCounts(const SgUctTree& tree, ostream& out)
 {
     const SgUctNode& root = tree.Root();
+    SgStreamFormat saver(out);
     out << "LABEL";
     if (root.HasChildren())
         for (SgUctChildIterator it(tree, root); it; ++it)
         {
             const SgUctNode& child = *it;
             if (child.HasMean())
-                out << (format(" %s %.0f")
-                        % PointToString(child.Move()) % child.MoveCount());
+                out << ' ' << PointToString(child.Move()) << ' ' << fixed
+                    << setprecision(0) << child.MoveCount();
         }
     out << '\n';
 }
@@ -195,18 +194,21 @@ void GoUctUtil::GfxStatus(const SgUctSearch& search, ostream& out)
     const SgUctNode& root = tree.Root();
     const SgUctSearchStat& stat = search.Statistics();
     SgUctValue abortPercent = stat.m_aborted.Mean() * SgUctValue(100);
-    out << (format(
-          "TEXT N=%.0f V=%.2f Len=%.0f Tree=%.1f/%.1f Abrt=%.0f%% Gm/s=%.0f\n")
-            % root.MoveCount() % root.Mean() % stat.m_gameLength.Mean()
-            % stat.m_movesInTree.Mean() % stat.m_movesInTree.Max()
-            % abortPercent % stat.m_gamesPerSecond);
+    SgStreamFormat saver(out);
+    out << fixed << "TEXT N=" << setprecision(0) << root.MoveCount()
+        << " V=" << setprecision(2) << root.Mean()
+        << " Len=" << setprecision(0) << stat.m_gameLength.Mean()
+        << " Tree=" << setprecision(1) << stat.m_movesInTree.Mean()
+        << '/' << stat.m_movesInTree.Max()
+        << " Abrt=" << setprecision(0) << abortPercent
+        << "% Gm/s=" << stat.m_gamesPerSecond << '\n';
 }
 
 void GoUctUtil::GfxTerritoryStatistics(
                      const SgPointArray<SgUctStatistics>& territoryStatistics,
                      const GoBoard& bd, std::ostream& out)
 {
-    boost::io::ios_all_saver saver(out);
+    SgStreamFormat saver(out);
     out << fixed << setprecision(3) << "INFLUENCE";
     for (GoBoard::Iterator it(bd); it; ++it)
         if (territoryStatistics[*it].Count() > 0)

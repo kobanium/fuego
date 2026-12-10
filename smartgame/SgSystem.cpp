@@ -12,7 +12,6 @@
 #include <iostream>
 #include <limits>
 #include <list>
-#include <boost/static_assert.hpp>
 #include "SgTime.h"
 
 namespace SgDeterministic {
@@ -34,11 +33,6 @@ bool DeterministicMode()
 //----------------------------------------------------------------------------
 
 namespace {
-
-/** Check that no old version of Boost libraries is used. */
-#if defined(BOOST_FILESYSTEM_VERSION)
-     BOOST_STATIC_ASSERT(BOOST_FILESYSTEM_VERSION >= 3);
-#endif
 
 volatile bool s_userAbort = false;
 
@@ -79,8 +73,8 @@ void SgHandleAssertion(const char* expr, const char* file, int line)
     /** Set a breakpoint on the next line to drop into the debugger */
     std::cerr << "Assertion failed "
          << file << ':' << line << ": " << expr << '\n';
-    for_each(AssertionHandlers().begin(), AssertionHandlers().end(),
-             std::mem_fun(&SgAssertionHandler::Run));
+    for (auto* handler : AssertionHandlers())
+        handler->Run();
     if (! s_assertContinue)
         abort();
 }

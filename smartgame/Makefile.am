@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_smartgame.a
 
 libfuego_smartgame_a_SOURCES = \
@@ -112,6 +114,7 @@ SgStack.h \
 SgStatistics.h \
 SgStatisticsVlt.h \
 SgStrategy.h \
+SgStreamFormat.h \
 SgStringUtil.h \
 SgMpiSynchronizer.h \
 SgSystem.h \
@@ -131,7 +134,6 @@ SgVectorUtil.h \
 SgWrite.h
 
 libfuego_smartgame_a_CPPFLAGS = \
-$(BOOST_CPPFLAGS) \
 -I@top_srcdir@/gtpengine
 
 DISTCLEANFILES = *~

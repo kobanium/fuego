@@ -6,7 +6,7 @@
 #include "SgSystem.h"
 #include "SgStringUtil.h"
 
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <cctype>
 #include <sstream>
 
@@ -14,11 +14,9 @@ using std::string;
 using std::vector;
 
 //----------------------------------------------------------------------------
-string SgStringUtil::GetNativeFileName(const boost::filesystem::path& file)
+string SgStringUtil::GetNativeFileName(const std::filesystem::path& file)
 {
-    boost::filesystem::path normalizedFile = file;
-    normalizedFile.normalize();
-    return normalizedFile.string();
+    return file.lexically_normal().string();
 }
 
 vector<string> SgStringUtil::SplitArguments(string s)

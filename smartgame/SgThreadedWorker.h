@@ -6,17 +6,10 @@
 #define SG_THREADEDWORKER_HPP
 
 #include "SgDebug.h"
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wunused-parameter"
-#endif
-    #include <boost/thread.hpp>
-    #include <boost/thread/barrier.hpp>
-    #include <boost/thread/mutex.hpp>
-    #include <boost/shared_ptr.hpp>
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#endif
+#include "FuegoBarrier.h"
+#include <mutex>
+#include <thread>
+#include <vector>
 
 //----------------------------------------------------------------------------
 
@@ -42,7 +35,7 @@ private:
 
     friend class Thread;
 
-    /** Copyable object run in a boost::thread. */
+    /** Copyable object run in a std::thread. */
     class Thread
     {
     public:
@@ -64,16 +57,16 @@ private:
     bool m_quit;
 
     /** Threads must lock this mutex before getting work from list. */
-    boost::mutex m_workMutex;
+    std::mutex m_workMutex;
 
     /** Threads must lock this mutex before updating output. */
-    boost::mutex m_outputMutex;
+    std::mutex m_outputMutex;
 
     /** Threads block on this barrier until told to start. */
-    boost::barrier m_startWork;
+    FuegoBarrier m_startWork;
 
     /** Threads block on this barrier until all are finished. */
-    boost::barrier m_workFinished;
+    FuegoBarrier m_workFinished;
 
     /** Index of next problem to solve. */
     std::size_t m_workIndex;
@@ -85,7 +78,7 @@ private:
     std::vector<std::pair<I,O> >* m_output;
 
     /** The threads. */
-    std::vector<boost::shared_ptr<boost::thread> > m_threads;
+    std::vector<std::thread> m_threads;
 };
 
 //----------------------------------------------------------------------------
@@ -99,8 +92,7 @@ SgThreadedWorker<I,O,W>::SgThreadedWorker(std::vector<W>& workers)
     for (std::size_t i = 0; i < workers.size(); ++i)
     {
         Thread runnable(i, workers[i], *this);
-        boost::shared_ptr<boost::thread> thread(new boost::thread(runnable));
-        m_threads.push_back(thread);
+        m_threads.emplace_back(runnable);
     }
 }
 
@@ -110,7 +102,7 @@ SgThreadedWorker<I,O,W>::~SgThreadedWorker()
     TellThreadsToQuit();
     for (std::size_t i = 0; i < m_threads.size(); ++i)
     {
-        m_threads[i]->join();
+        m_threads[i].join();
         SgDebug() << "SgThreadedWorker: joined " << i << '\n';
     }
 }
@@ -150,7 +142,7 @@ void SgThreadedWorker<I,O,W>::Thread::operator()()
             bool finished = false;
             const I* currentWork = 0;
             {
-                boost::mutex::scoped_lock lock(m_boss.m_workMutex);
+                std::unique_lock<std::mutex> lock(m_boss.m_workMutex);
                 if (m_boss.m_workIndex < m_boss.m_workToDo->size())
                     currentWork = &(*m_boss.m_workToDo)[m_boss.m_workIndex++];
                 else
@@ -160,7 +152,7 @@ void SgThreadedWorker<I,O,W>::Thread::operator()()
                 break;
             O answer = m_worker(*currentWork);
             {
-                boost::mutex::scoped_lock lock(m_boss.m_outputMutex);
+                std::unique_lock<std::mutex> lock(m_boss.m_outputMutex);
                 m_boss.m_output
                     ->push_back(std::make_pair(*currentWork, answer));
             }

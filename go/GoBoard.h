@@ -13,7 +13,6 @@
 #include <bitset>
 #include <cstring>
 #include <stdint.h>
-#include <boost/static_assert.hpp>
 #include "GoPlayerMove.h"
 #include "GoRules.h"
 #include "GoSetup.h"
@@ -642,16 +641,16 @@ private:
 
         // Certain values for SG_MAX_SIZE and WIN_KO_LEVEL can break the
         // assumption that the above ranges don't overlap
-        BOOST_STATIC_ASSERT(START_INDEX_TOPLAY >= 0);
-        BOOST_STATIC_ASSERT(END_INDEX_TOPLAY > START_INDEX_TOPLAY);
-        BOOST_STATIC_ASSERT(START_INDEX_STONES > END_INDEX_TOPLAY);
-        BOOST_STATIC_ASSERT(END_INDEX_STONES > START_INDEX_STONES);
-        BOOST_STATIC_ASSERT(END_INDEX_WINKO > START_INDEX_WINKO);
-        BOOST_STATIC_ASSERT(START_INDEX_CAPTURES > END_INDEX_WINKO);
-        BOOST_STATIC_ASSERT(END_INDEX_CAPTURES > START_INDEX_CAPTURES);
-        BOOST_STATIC_ASSERT(START_INDEX_WINKO + MAX_KOLEVEL * 3 - 1
+        static_assert(START_INDEX_TOPLAY >= 0);
+        static_assert(END_INDEX_TOPLAY > START_INDEX_TOPLAY);
+        static_assert(START_INDEX_STONES > END_INDEX_TOPLAY);
+        static_assert(END_INDEX_STONES > START_INDEX_STONES);
+        static_assert(END_INDEX_WINKO > START_INDEX_WINKO);
+        static_assert(START_INDEX_CAPTURES > END_INDEX_WINKO);
+        static_assert(END_INDEX_CAPTURES > START_INDEX_CAPTURES);
+        static_assert(START_INDEX_WINKO + MAX_KOLEVEL * 3 - 1
                             <= END_INDEX_WINKO);
-        BOOST_STATIC_ASSERT(END_INDEX_CAPTURES
+        static_assert(END_INDEX_CAPTURES
                         < SgHashZobristTable::MAX_HASH_INDEX);
 
         SgHashCode m_hash;
@@ -781,7 +780,7 @@ private:
 
     State m_state;
 
-    std::auto_ptr<Snapshot> m_snapshot;
+    std::unique_ptr<Snapshot> m_snapshot;
 
     /** See CountPlay */
     uint64_t m_countPlay;
@@ -1172,8 +1171,8 @@ inline const SgHashCode& GoBoard::HashCode::Get() const
 inline SgHashCode GoBoard::HashCode::GetInclToPlay(SgBlackWhite toPlay) const
 {
     SgHashCode hash = m_hash;
-    BOOST_STATIC_ASSERT(SG_BLACK == 0);
-    BOOST_STATIC_ASSERT(SG_WHITE == 1);
+    static_assert(SG_BLACK == 0);
+    static_assert(SG_WHITE == 1);
     int index = toPlay + 1;
     SG_ASSERTRANGE(index, START_INDEX_TOPLAY, END_INDEX_TOPLAY);
     SgHashUtil::XorZobrist(hash, index);
@@ -1192,8 +1191,8 @@ inline void GoBoard::HashCode::XorStone(SgPoint p, SgBlackWhite c)
 {
     SG_ASSERT_BOARDRANGE(p);
     SG_ASSERT_BW(c);
-    BOOST_STATIC_ASSERT(SG_BLACK == 0);
-    BOOST_STATIC_ASSERT(SG_WHITE == 1);
+    static_assert(SG_BLACK == 0);
+    static_assert(SG_WHITE == 1);
     int index = p + c * SG_MAXPOINT;
     SG_ASSERTRANGE(index, START_INDEX_STONES, END_INDEX_STONES);
     SgHashUtil::XorZobrist(m_hash, index);
@@ -1203,8 +1202,8 @@ inline void GoBoard::HashCode::XorWinKo(int level, SgBlackWhite c)
 {
     SG_ASSERT(level > 0 && level <= MAX_KOLEVEL);
     SG_ASSERT_BW(c);
-    BOOST_STATIC_ASSERT(SG_BLACK == 0);
-    BOOST_STATIC_ASSERT(SG_WHITE == 1);
+    static_assert(SG_BLACK == 0);
+    static_assert(SG_WHITE == 1);
     int index = level + MAX_KOLEVEL * c + 2 * SG_MAXPOINT;
     SG_ASSERTRANGE(index, START_INDEX_WINKO, END_INDEX_WINKO);
     SgHashUtil::XorZobrist(m_hash, index);

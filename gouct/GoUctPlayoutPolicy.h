@@ -6,7 +6,7 @@
 #define GOUCT_PLAYOUTPOLICY_H
 
 #include <iostream>
-#include <boost/array.hpp>
+#include <array>
 #include "GoAdditiveKnowledge.h"
 #include "GoBoardUtil.h"
 #include "GoEyeUtil.h"
@@ -111,7 +111,7 @@ struct GoUctPlayoutPolicyStat
     SgUctStatistics m_moveListLen;
 
     /** Number of moves of a certain type. */
-    boost::array<std::size_t,_GOUCT_NU_DEFAULT_PLAYOUT_TYPE> m_nuMoveType;
+    std::array<std::size_t,_GOUCT_NU_DEFAULT_PLAYOUT_TYPE> m_nuMoveType;
 
     void Clear();
 

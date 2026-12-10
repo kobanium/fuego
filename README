@@ -39,6 +39,15 @@ along with Fuego.  If not, see <http://www.gnu.org/licenses/>.
 Compilation
 ===========
 
+The build requires a C++17 compiler, pthreads, Boost.Program_options and
+Boost.Test (unit_test_framework). From a source checkout, run:
+
+    autoreconf -fi
+    mkdir -p build && cd build
+    ../configure
+    make
+    make check
+
 See INSTALL for generic compilation instructions from GNU Automake.
 The file doc/doxygen/general/pages/autotools.cpp contains additional and
 Fuego specific documentation.

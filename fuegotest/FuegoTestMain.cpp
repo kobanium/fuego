@@ -12,7 +12,6 @@
 #include "SgException.h"
 #include "SgInit.h"
 
-#include <boost/utility.hpp>
 #include <boost/program_options/options_description.hpp>
 #include <boost/program_options/cmdline.hpp>
 #include <boost/program_options/variables_map.hpp>

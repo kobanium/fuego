@@ -6,7 +6,7 @@
 #include "SgSystem.h"
 #include "FuegoMainUtil.h"
 
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include "GoBook.h"
@@ -17,7 +17,7 @@
 
 namespace {
 
-bool LoadBookFile(GoBook& book, const boost::filesystem::path& file)
+bool LoadBookFile(GoBook& book, const std::filesystem::path& file)
 {
     std::string nativeFile = SgStringUtil::GetNativeFileName(file);
     SgDebug() << "Loading opening book from '" << nativeFile << "'... ";
@@ -45,10 +45,10 @@ bool LoadBookFile(GoBook& book, const boost::filesystem::path& file)
 //----------------------------------------------------------------------------
 
 void FuegoMainUtil::LoadBook(GoBook& book,
-                             const boost::filesystem::path& programDir)
+                             const std::filesystem::path& programDir)
 {
     const std::string fileName = "book.dat";
-    using boost::filesystem::path;
+    using std::filesystem::path;
     #ifdef ABS_TOP_SRCDIR
         if (LoadBookFile(book, path(ABS_TOP_SRCDIR) / "book" / fileName))
             return;

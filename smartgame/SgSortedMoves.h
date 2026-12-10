@@ -11,8 +11,6 @@
 
 #include <iostream>
 #include <limits>
-#include <boost/numeric/conversion/bounds.hpp>
-#include <boost/limits.hpp>
 #include "SgRandom.h"
 #include "SgVector.h"
 
@@ -180,7 +178,7 @@ SgSortedMoves<MOVE, VALUE, SIZE>::SgSortedMoves(int maxNuMoves)
 template<typename MOVE, typename VALUE, int SIZE>
 void SgSortedMoves<MOVE, VALUE, SIZE>::Clear()
 {
-    m_initLowerBound = boost::numeric::bounds<VALUE>::lowest();
+    m_initLowerBound = std::numeric_limits<VALUE>::lowest();
     SG_ASSERT(m_maxNuMoves >= 1);
     m_lowerBound = m_initLowerBound;
     m_nuMoves = 0;

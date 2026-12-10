@@ -6,7 +6,7 @@
 #define SG_STRINGUTIL_H
 
 #include <string>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <vector>
 
 //----------------------------------------------------------------------------
@@ -16,7 +16,7 @@ namespace SgStringUtil
 {
 	/** Convert generic into native file name */
     std::string GetNativeFileName(
-    	const boost::filesystem::path& file);
+        const std::filesystem::path& file);
 	
     /** Split command line into arguments.
         Allows " for words containing whitespaces. */

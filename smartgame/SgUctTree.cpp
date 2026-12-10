@@ -6,12 +6,10 @@
 #include "SgSystem.h"
 #include "SgUctTree.h"
 
-#include <boost/format.hpp>
 #include "SgDebug.h"
 #include "SgTimer.h"
 
-using boost::format;
-using boost::shared_ptr;
+using std::shared_ptr;
 
 //----------------------------------------------------------------------------
 
@@ -204,7 +202,11 @@ void SgUctTree::CheckConsistency() const
 {
     for (SgUctTreeIterator it(*this); it; ++it)
         if (! Contains(*it))
-            ThrowConsistencyError(str(format("! Contains(%1%)") % &(*it)));
+        {
+            std::ostringstream message;
+            message << "! Contains(" << &(*it) << ")";
+            ThrowConsistencyError(message.str());
+        }
 }
 
 void SgUctTree::Clear()
@@ -349,7 +351,7 @@ void SgUctTree::CreateAllocators(std::size_t nuThreads)
     m_allocators.clear();
     for (size_t i = 0; i < nuThreads; ++i)
     {
-        boost::shared_ptr<SgUctAllocator> allocator(new SgUctAllocator());
+        std::shared_ptr<SgUctAllocator> allocator(new SgUctAllocator());
         m_allocators.push_back(allocator);
     }
 }

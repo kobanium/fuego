@@ -7,17 +7,16 @@
 
 #include <limits>
 #include <cmath>
-#include <boost/static_assert.hpp>
 
 //----------------------------------------------------------------------------
 
 namespace {
 
 // The fast log algorithm requires 4 byte integers
-BOOST_STATIC_ASSERT(sizeof(int) == 4);
+static_assert(sizeof(int) == 4);
 
 // The fast log algorithm requires that floats use IEEE 754 format
-BOOST_STATIC_ASSERT(std::numeric_limits<float>::is_iec559);
+static_assert(std::numeric_limits<float>::is_iec559);
 
 } // namespace
 

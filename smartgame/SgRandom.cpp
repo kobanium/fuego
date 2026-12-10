@@ -6,12 +6,10 @@
 #include "SgSystem.h"
 #include "SgRandom.h"
 
-#include <ctime>
-#include <functional>
+#include <chrono>
+#include <cstdlib>
 #include "SgDebug.h"
-#include <boost/date_time/posix_time/posix_time_types.hpp>
-//#include <boost/date_time/date_defs.hpp>
-//#include <boost/date_time/date.hpp>
+
 //----------------------------------------------------------------------------
 
 SgRandom::GlobalData::GlobalData()
@@ -21,7 +19,7 @@ SgRandom::GlobalData::GlobalData()
 
 //----------------------------------------------------------------------------
 
-SgRandom::SgRandom() : m_floatGenerator(m_generator)
+SgRandom::SgRandom()
 {
     SetSeed();
     GetGlobalData().m_allGenerators.push_back(this);
@@ -45,7 +43,7 @@ int SgRandom::Seed()
 
 void SgRandom::SetSeed()
 {
-    boost::mt19937::result_type seed = GetGlobalData().m_seed;
+    std::mt19937::result_type seed = GetGlobalData().m_seed;
     if (seed == 0)
         return;
     m_generator.seed(seed);
@@ -53,17 +51,9 @@ void SgRandom::SetSeed()
 
 void SgRandom::SetGlobalRandomSeed()
 {
-    using boost::posix_time::microsec_clock;
-    using boost::posix_time::ptime;
-    using boost::posix_time::time_duration;
-    using namespace boost::gregorian;
-
-    const boost::posix_time::ptime currentTime =
-        boost::posix_time::microsec_clock::universal_time();
-    time_duration diff = currentTime - ptime(date(2000, Jan, 1));
-    GetGlobalData().m_seed =
-        static_cast<boost::mt19937::result_type>(
-            diff.total_microseconds());
+    auto elapsed = std::chrono::system_clock::now().time_since_epoch();
+    GetGlobalData().m_seed = static_cast<std::uint32_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
 }
 
 void SgRandom::SetSeed(int seed)
@@ -79,9 +69,8 @@ void SgRandom::SetSeed(int seed)
         GetGlobalData().m_seed = seed;
 
     SgDebug() << "SgRandom::SetSeed: " << GetGlobalData().m_seed << '\n';
-    for_each(GetGlobalData().m_allGenerators.begin(),
-             GetGlobalData().m_allGenerators.end(),
-             std::mem_fun(&SgRandom::SetSeed));
+    for (auto* generator : GetGlobalData().m_allGenerators)
+        generator->SetSeed();
     srand(GetGlobalData().m_seed);
 }
 

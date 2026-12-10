@@ -13,8 +13,7 @@
 #include <iomanip>
 #include <limits>
 #include <time.h>
-#include <boost/filesystem/operations.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include "GoBoardRestorer.h"
 #include "GoEyeUtil.h"
 #include "GoGtpCommandUtil.h"
@@ -34,13 +33,13 @@
 #include "SgWrite.h"
 
 #if GTPENGINE_PONDER
-#include <boost/thread/thread.hpp>
-#include <boost/thread/xtime.hpp>
+#include <thread>
+#include <chrono>
 #endif
 
-using boost::filesystem::exists;
-using boost::filesystem::path;
-using boost::filesystem::remove;
+using std::filesystem::exists;
+using std::filesystem::path;
+using std::filesystem::remove;
 using SgPointUtil::Pt;
 using std::flush;
 using std::string;
@@ -84,7 +83,7 @@ string KoRuleToString(GoRules::KoRule rule)
 GoGtpEngine::GoGtpEngine(int fixedBoardSize, const char* programPath,
                          bool noPlayer, bool noHandicap)
     : m_player(0),
-      m_autoBook(0),
+      m_autoBook(nullptr),
       m_noPlayer(noPlayer),
       m_acceptIllegal(false),
       m_autoSave(false),
@@ -458,7 +457,7 @@ void GoGtpEngine::CmdGenMove(GtpCommand& cmd)
 {
     cmd.CheckNuArg(1);
     SgBlackWhite color = BlackWhiteArg(cmd, 0);
-    std::auto_ptr<SgDebugToString> debugStrToString;
+    std::unique_ptr<SgDebugToString> debugStrToString;
     if (m_debugToComment)
         debugStrToString.reset(new SgDebugToString(true));
     SgPoint move = GenMove(color, false);
@@ -1657,8 +1656,7 @@ void GoGtpEngine::Ponder()
         return;
     // Call GoPlayer::Ponder() after 0.2 seconds delay to avoid calls in very
     // short intervals between received commands
-    boost::xtime time;
-    boost::xtime_get(&time, boost::TIME_UTC_);
+    auto deadline = std::chrono::steady_clock::now();
     bool aborted = false;
     for (int i = 0; i < 200; ++i)
     {
@@ -1667,8 +1665,8 @@ void GoGtpEngine::Ponder()
             aborted = true;
             break;
         }
-        time.nsec += 1000000; // 1 msec
-        boost::thread::sleep(time);
+        deadline += std::chrono::milliseconds(1);
+        std::this_thread::sleep_until(deadline);
     }
     m_mpiSynchronizer->SynchronizeUserAbort(aborted);
     if (! aborted)

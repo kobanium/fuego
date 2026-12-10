@@ -8,21 +8,14 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
-#include <boost/format.hpp>
-#include <boost/io/ios_state.hpp>
-#include <boost/version.hpp>
+#include "SgStreamFormat.h"
 #include "SgDebug.h"
 #include "SgHashTable.h"
 #include "SgMath.h"
 #include "SgPlatform.h"
 #include "SgWrite.h"
 
-using boost::barrier;
-using boost::condition;
-using boost::format;
-using boost::mutex;
-using boost::shared_ptr;
-using boost::io::ios_all_saver;
+using std::shared_ptr;
 using std::vector;
 using std::setprecision;
 using std::numeric_limits;
@@ -78,11 +71,6 @@ size_t GetMaxNodesDefault()
     return nodesPerTree;
 }
 
-void Notify(mutex& aMutex, condition& aCondition)
-{
-    mutex::scoped_lock lock(aMutex);
-    aCondition.notify_all();
-}
 
 } // namespace
 
@@ -160,16 +148,13 @@ void SgUctSearch::Thread::Function::operator()()
 }
 
 SgUctSearch::Thread::Thread(SgUctSearch& search,
-                            std::auto_ptr<SgUctThreadState> state)
-    : m_state(state),
+                            std::unique_ptr<SgUctThreadState> state)
+    : m_state(std::move(state)),
       m_search(search),
       m_quit(false),
-      m_threadReady(2),
-      m_playFinishedLock(m_playFinishedMutex),
-      m_globalLock(search.m_globalMutex, boost::defer_lock),
+      m_globalLock(search.m_globalMutex, std::defer_lock),
       m_thread(Function(*this))
 {
-    m_threadReady.wait();
 }
 
 SgUctSearch::Thread::~Thread()
@@ -184,15 +169,13 @@ void SgUctSearch::Thread::operator()()
     if (DEBUG_THREADS)
         SgDebug() << "SgUctSearch::Thread: starting thread "
                   << m_state->m_threadId << '\n';
-    mutex::scoped_lock lock(m_startPlayMutex);
-    m_threadReady.wait();
     while (true)
     {
-        m_startPlay.wait(lock);
+        m_startPlay.wait();
         if (m_quit)
             break;
         m_search.SearchLoop(*m_state, &m_globalLock);
-        Notify(m_playFinishedMutex, m_playFinished);
+        m_playFinished.notify();
     }
     if (DEBUG_THREADS)
         SgDebug() << "SgUctSearch::Thread: finishing thread "
@@ -201,12 +184,12 @@ void SgUctSearch::Thread::operator()()
 
 void SgUctSearch::Thread::StartPlay()
 {
-    Notify(m_startPlayMutex, m_startPlay);
+    m_startPlay.notify();
 }
 
 void SgUctSearch::Thread::WaitPlayFinished()
 {
-    m_playFinished.wait(m_playFinishedLock);
+    m_playFinished.wait();
 }
 
 //----------------------------------------------------------------------------
@@ -223,7 +206,7 @@ void SgUctSearchStat::Clear()
 
 void SgUctSearchStat::Write(std::ostream& out) const
 {
-    ios_all_saver saver(out);
+    SgStreamFormat saver(out);
     out << SgWriteLabel("Time") << setprecision(2) << m_time << '\n'
         << SgWriteLabel("GameLen") << fixed << setprecision(1);
     m_gameLength.Write(out);
@@ -422,15 +405,15 @@ void SgUctSearch::CreateThreads()
     DeleteThreads();
     for (unsigned int i = 0; i < m_numberThreads; ++i)
     {
-        std::auto_ptr<SgUctThreadState>
+        std::unique_ptr<SgUctThreadState>
         state(m_threadStateFactory->Create(i, *this));
-        shared_ptr<Thread> thread(new Thread(*this, state));
+        shared_ptr<Thread> thread(new Thread(*this, std::move(state)));
         m_threads.push_back(thread);
     }
     m_tree.CreateAllocators(m_numberThreads);
     m_tree.SetMaxNodes(m_maxNodes);
 
-    m_searchLoopFinished.reset(new barrier(m_numberThreads));
+    m_searchLoopFinished.reset(new FuegoBarrier(m_numberThreads));
 }
 
 /** Write a debugging line of text from within a thread.
@@ -446,10 +429,10 @@ void SgUctSearch::Debug(const SgUctThreadState& state,
     {
         // SgDebug() is not necessarily thread-safe
         GlobalLock lock(m_globalMutex);
-        SgDebug() << (format("[%1%] %2%\n") % state.m_threadId % textLine);
+        SgDebug() << ("[" + std::to_string(state.m_threadId) + "] " + textLine + "\n");
     }
     else
-        SgDebug() << (format("%1%\n") % textLine);
+        SgDebug() << textLine + "\n";
 }
 
 void SgUctSearch::DeleteThreads()
@@ -465,8 +448,8 @@ void SgUctSearch::ExpandNode(SgUctThreadState& state, const SgUctNode& node)
     unsigned int threadId = state.m_threadId;
     if (! m_tree.HasCapacity(threadId, state.m_moves.size()))
     {
-        Debug(state, str(format("SgUctSearch: maximum tree size %1% reached")
-                         % m_tree.MaxNodes()));
+        Debug(state, "SgUctSearch: maximum tree size " +
+                     std::to_string(m_tree.MaxNodes()) + " reached");
         state.m_isTreeOutOfMem = true;
         m_isTreeOutOfMemory = true;
         SgSynchronizeThreadMemory();
@@ -750,8 +733,8 @@ void SgUctSearch::CreateChildren(SgUctThreadState& state,
     unsigned int threadId = state.m_threadId;
     if (! m_tree.HasCapacity(threadId, state.m_moves.size()))
     {
-        Debug(state, str(format("SgUctSearch: maximum tree size %1% reached")
-                         % m_tree.MaxNodes()));
+        Debug(state, "SgUctSearch: maximum tree size " +
+                     std::to_string(m_tree.MaxNodes()) + " reached");
         state.m_isTreeOutOfMem = true;
         m_isTreeOutOfMemory = true;
         SgSynchronizeThreadMemory();
@@ -806,9 +789,10 @@ void SgUctSearch::PrintSearchProgress(double currTime) const
     if (rootMoveCount > 0)
     {
         const SgUctValue rootMean = m_tree.Root().Mean();
-        out << (format("%s | %.3f | %.0f | %.1f ")
-                % SgTime::Format(currTime, true)
-                % rootMean % rootMoveCount % m_statistics.m_movesInTree.Mean());
+        out << SgTime::Format(currTime, true) << " | " << fixed
+            << setprecision(3) << rootMean << " | " << setprecision(0)
+            << rootMoveCount << " | " << setprecision(1)
+            << m_statistics.m_movesInTree.Mean() << ' ';
     }
     for (int i = 0; i <= MAX_SEQ_PRINT_LENGTH && current->HasChildren(); ++i)
     {

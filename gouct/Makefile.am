@@ -1,3 +1,5 @@
+AM_CXXFLAGS = $(PTHREAD_CFLAGS)
+
 noinst_LIBRARIES = libfuego_gouct.a
 
 libfuego_gouct_a_SOURCES = \
@@ -56,7 +58,6 @@ GoUctSearch.h \
 GoUctUtil.h
 
 libfuego_gouct_a_CPPFLAGS = \
-$(BOOST_CPPFLAGS) \
 -I@top_srcdir@/features \
 -I@top_srcdir@/go \
 -I@top_srcdir@/gtpengine \

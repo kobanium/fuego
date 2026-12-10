@@ -8,7 +8,6 @@
 
 #include <cmath>
 #include <limits>
-#include <boost/static_assert.hpp>
 #include "SgStatistics.h"
 #include "SgStatisticsVlt.h"
 
@@ -30,7 +29,7 @@ typedef SG_UCT_VALUE_TYPE SgUctValue;
 typedef double SgUctValue;
 #endif
 
-BOOST_STATIC_ASSERT(! std::numeric_limits<SgUctValue>::is_integer);
+static_assert(! std::numeric_limits<SgUctValue>::is_integer);
 
 typedef SgStatisticsBase<SgUctValue,SgUctValue> SgUctStatistics;
 

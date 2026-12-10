@@ -289,8 +289,8 @@ int SwapColor(int origCode, size_t length)
 }
 
 template<std::size_t SIZE>
-void ComputeSwappedTable(const boost::array<int, SIZE>& blackTable,
-                         boost::array<int, SIZE>& whiteTable,
+void ComputeSwappedTable(const std::array<int, SIZE>& blackTable,
+                         std::array<int, SIZE>& whiteTable,
                          const size_t length)
 {
     SG_ASSERT(length == 5 || length == 8);
@@ -475,8 +475,8 @@ int GoPattern3x3::Map2x3EdgeCode(int code, SgBlackWhite toPlay)
 {
     static EdgeCodeTable s_indexCode[2];
     static bool s_initialized = false;
-    BOOST_STATIC_ASSERT(SG_BLACK == 0);
-    BOOST_STATIC_ASSERT(SG_WHITE == 1);
+    static_assert(SG_BLACK == 0);
+    static_assert(SG_WHITE == 1);
     
     if (! s_initialized)
     {
@@ -708,7 +708,7 @@ void GoPattern3x3::ReduceCenterSymmetry(SgBWArray<GoPatternTable>& table)
 void GoPattern3x3::ReduceEdgeSymmetry(SgBWArray<GoEdgePatternTable>&
                                     edgeTable)
 {
-    boost::array<int, POWER3_5> indexCode;
+    std::array<int, POWER3_5> indexCode;
     int nuUnique = MapEdgePatternsToMinimum(indexCode);
     std::vector<int> uCode[POWER3_5]; // nuUnique
     for (int i = 0; i < POWER3_5; ++i)

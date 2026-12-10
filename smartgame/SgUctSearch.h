@@ -8,13 +8,11 @@
 
 #include <fstream>
 #include <vector>
-#include <boost/scoped_array.hpp>
-#include <boost/shared_ptr.hpp>
-#include <boost/thread/barrier.hpp>
-#include <boost/thread/condition.hpp>
-#include <boost/thread/mutex.hpp>
-#include <boost/thread/recursive_mutex.hpp>
-#include <boost/thread/thread.hpp>
+#include <memory>
+#include "FuegoBarrier.h"
+#include "FuegoEvent.h"
+#include <mutex>
+#include <thread>
 #include "SgAdditiveKnowledge.h"
 #include "SgBlackWhite.h"
 #include "SgBWArray.h"
@@ -288,11 +286,11 @@ public:
         by the color to play at the root position (move is used as an index,
         do m_moveRange must be > 0); numeric_limits<size_t>::max(), if the
         move was not played. */
-    boost::scoped_array<std::size_t> m_firstPlay;
+    std::unique_ptr<std::size_t[]> m_firstPlay;
 
     /** Local variable for SgUctSearch::UpdateRaveValues().
         Like m_firstPlayToPlay, but for opponent color. */
-    boost::scoped_array<std::size_t> m_firstPlayOpp;
+    std::unique_ptr<std::size_t[]> m_firstPlayOpp;
 
     /** Local variable for SgUctSearch::PlayInTree().
         Reused for efficiency. */
@@ -901,16 +899,16 @@ public:
     void CreateThreads();
 
 private:
-    typedef boost::recursive_mutex::scoped_lock GlobalLock;
+    typedef std::unique_lock<std::recursive_mutex> GlobalLock;
 
     friend class Thread;
 
     class Thread
     {
     public:
-        std::auto_ptr<SgUctThreadState> m_state;
+        std::unique_ptr<SgUctThreadState> m_state;
 
-        Thread(SgUctSearch& search, std::auto_ptr<SgUctThreadState> state);
+        Thread(SgUctSearch& search, std::unique_ptr<SgUctThreadState> state);
 
         ~Thread();
 
@@ -920,7 +918,7 @@ private:
 
     private:
         /** Copyable function object that invokes Thread::operator().
-            Needed because the the constructor of boost::thread copies the
+            Needed because the the constructor of std::thread copies the
             function object argument. */
         class Function
         {
@@ -939,31 +937,23 @@ private:
 
         bool m_quit;
 
-        boost::barrier m_threadReady;
+        FuegoEvent m_startPlay;
 
-        boost::mutex m_startPlayMutex;
-
-        boost::mutex m_playFinishedMutex;
-
-        boost::condition m_startPlay;
-
-        boost::condition m_playFinished;
-
-        boost::mutex::scoped_lock m_playFinishedLock;
+        FuegoEvent m_playFinished;
 
         GlobalLock m_globalLock;
 
         /** The thread.
             Order dependency: must be constructed as the last member, because
             the constructor starts the thread. */
-        boost::thread m_thread;
+        std::thread m_thread;
 
         void operator()();
 
         void PlayGames();
     };
 
-    std::auto_ptr<SgUctThreadStateFactory> m_threadStateFactory;
+    std::unique_ptr<SgUctThreadStateFactory> m_threadStateFactory;
 
     /** See LogGames() */
     bool m_logGames;
@@ -982,14 +972,14 @@ private:
     
     volatile bool m_isTreeOutOfMemory;
 
-    std::auto_ptr<boost::barrier> m_searchLoopFinished;
+    std::unique_ptr<FuegoBarrier> m_searchLoopFinished;
 
     /** See SgUctEarlyAbortParam. */
     bool m_wasEarlyAbort;
 
     /** See SgUctEarlyAbortParam.
         The auto pointer is empty, if no early abort is used. */
-    std::auto_ptr<SgUctEarlyAbortParam> m_earlyAbort;
+    std::unique_ptr<SgUctEarlyAbortParam> m_earlyAbort;
 
     /** See SgUctMoveSelect */
     SgUctMoveSelect m_moveSelect;
@@ -1100,20 +1090,20 @@ private:
         Currently, only the play-out phase of games is thread safe, therefore
         this lock is always locked elsewhere (in-tree phase, updating of
         values and statistics, etc.) */
-    boost::recursive_mutex m_globalMutex;
+    std::recursive_mutex m_globalMutex;
 
     SgUctSearchStat m_statistics;
 
     /** List of threads.
         The elements are owned by the vector (shared_ptr is only used because
         auto_ptr should not be used with standard containers) */
-    std::vector<boost::shared_ptr<Thread> > m_threads;
+    std::vector<std::shared_ptr<Thread> > m_threads;
 
 #if SG_UCTFASTLOG
     SgFastLog m_fastLog;
 #endif
 
-    boost::shared_ptr<SgMpiSynchronizer> m_mpiSynchronizer;
+    std::shared_ptr<SgMpiSynchronizer> m_mpiSynchronizer;
 
     void ApplyRootFilter(std::vector<SgUctMoveInfo>& moves);
 

@@ -7,8 +7,8 @@
 #define GO_GTPENGINE_H
 
 #include <sstream>
-#include <boost/filesystem/path.hpp>
-#include <boost/scoped_ptr.hpp>
+#include <filesystem>
+#include <memory>
 #include "GoBoard.h"
 #include "GoBook.h"
 #include "GoAutoBook.h"
@@ -238,7 +238,7 @@ protected:
         have to check first, that the current player is the expected one. */
     GoPlayer* m_player;
 
-    boost::scoped_ptr<GoAutoBook> m_autoBook;
+    std::unique_ptr<GoAutoBook> m_autoBook;
 
     /** Hook function to be executed before each command.
         Resets user abort flag. Lengthy functions should poll SgUserAbort but
@@ -394,7 +394,7 @@ private:
     std::string m_autoSavePrefix;
 
     /** See CmdSentinelFile() */
-    boost::filesystem::path m_sentinelFile;
+    std::filesystem::path m_sentinelFile;
 
     std::string m_statisticsFile;
 

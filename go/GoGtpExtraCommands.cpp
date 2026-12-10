@@ -6,14 +6,12 @@
 #include "GoGtpExtraCommands.h"
 
 #include <limits>
-#include <boost/format.hpp>
 #include "GoBoard.h"
 #include "GoBoardUtil.h"
 #include "GoGtpCommandUtil.h"
 #include "GoLadder.h"
 #include "GoStaticLadder.h"
 
-using boost::format;
 using GoGtpCommandUtil::PointArg;
 using GoGtpCommandUtil::StoneArg;
 
@@ -49,7 +47,7 @@ void GoGtpExtraCommands::CmdCfgDistance(GtpCommand& cmd)
     SgPointArray<std::string> stringArray("\"\"");
     for (GoBoard::Iterator it(m_bd); it; ++it)
         if (m_bd.IsEmpty(*it) || m_bd.Anchor(*it) == *it)
-            stringArray[*it] = str(format("%i") % distance[*it]);
+            stringArray[*it] = std::to_string(distance[*it]);
     cmd << '\n' << SgWritePointArray<std::string>(stringArray, m_bd.Size());
 }
 

@@ -6,7 +6,6 @@
 #ifndef GO_EVAL_ARRAY_H
 #define GO_EVAL_ARRAY_H
 
-#include <boost/static_assert.hpp>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -16,7 +15,7 @@
 //----------------------------------------------------------------------------
 const int GO_MAX_MOVE = SG_PASS + 1;
 
-BOOST_STATIC_ASSERT(SG_PASS > SG_MAXPOINT);
+static_assert(SG_PASS > SG_MAXPOINT);
 
 /** An array of GO_MAX_MOVE values of type T, indexed by Go moves
     including moves on the board and SG_PASS.

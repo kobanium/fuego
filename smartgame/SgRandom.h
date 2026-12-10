@@ -7,9 +7,9 @@
 #define SG_RANDOM_H
 
 #include <algorithm>
+#include <cstdint>
 #include <list>
-#include <boost/random/mersenne_twister.hpp>
-#include <boost/random/uniform_01.hpp>
+#include <random>
 
 //----------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ public:
     float Float_01();
     
     /** Get a random integer.
-        Uses a fast random generator (the Mersenne Twister boost::mt19937),
+        Uses a fast random generator (the Mersenne Twister std::mt19937),
         because in games and Monte Carlo simulations, speed is more important
         than quality. */
     unsigned int Int();
@@ -94,7 +94,7 @@ private:
     {
         /** The random seed.
             Zero means not to set a random seed. */
-        boost::mt19937::result_type m_seed;
+        std::uint32_t m_seed;
 
         std::list<SgRandom*> m_allGenerators;
 
@@ -107,14 +107,10 @@ private:
         variables of other compilation units. */
     static GlobalData& GetGlobalData();
 
-    boost::mt19937 m_generator;
+    std::mt19937 m_generator;
 
-    /*	Random number generator for Float() and Float_01(). 
-    	Uses m_generator internally.
-    	See http://www.boost.org/doc/libs/1_39_0/libs/random/
-        random-distributions.html#uniform_01 
-	*/
-    boost::uniform_01<boost::mt19937, float> m_floatGenerator;
+    /** Uniform sampling from m_generator for Float() and Float_01(). */
+    std::uniform_real_distribution<float> m_floatGenerator;
 
     void SetSeed();
     static void SetGlobalRandomSeed();
@@ -122,12 +118,12 @@ private:
 
 inline float SgRandom::Float_01()
 {
-    return m_floatGenerator();
+    return m_floatGenerator(m_generator);
 }
 
 inline float SgRandom::Float(float range)
 {
-    float v = m_floatGenerator() * range;
+    float v = m_floatGenerator(m_generator) * range;
     SG_ASSERT(v <= range); 
     // @todo: should be < range? Worried about rounding issues.
     return v;

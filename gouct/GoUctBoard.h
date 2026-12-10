@@ -9,7 +9,6 @@
 #include <bitset>
 #include <cstring>
 #include <stdint.h>
-#include <boost/static_assert.hpp>
 #include "GoBoard.h"
 #include "GoBoardUtil.h"
 #include "GoPlayerMove.h"

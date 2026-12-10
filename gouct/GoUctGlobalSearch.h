@@ -11,8 +11,7 @@
 
 #include <cstdlib>
 #include <limits>
-#include <boost/scoped_ptr.hpp>
-#include <boost/version.hpp>
+#include <memory>
 #include "GoBoard.h"
 #include "GoBoardUtil.h"
 #include "GoEyeUtil.h"
@@ -243,7 +242,7 @@ private:
 
     GoUctFeatureKnowledge* m_featureKnowledge;
 
-    boost::scoped_ptr<POLICY> m_policy;
+    std::unique_ptr<POLICY> m_policy;
 
     GoUctDefaultMoveFilter m_treeFilter;
 
@@ -808,7 +807,7 @@ private:
 
     SgPointArray<bool> m_allSafe;
 
-    boost::scoped_ptr<FACTORY> m_playoutPolicyFactory;
+    std::unique_ptr<FACTORY> m_playoutPolicyFactory;
 
     GoRegionBoard m_regions;
 
@@ -845,7 +844,7 @@ GoUctGlobalSearch<POLICY,FACTORY>::GoUctGlobalSearch(GoBoard& bd,
     // thread::hardware_concurrency() which was introduced in Boost 1.35.
     if (LockFree())
     {
-        unsigned int nuThreads = boost::thread::hardware_concurrency();
+        unsigned int nuThreads = std::thread::hardware_concurrency();
         if (nuThreads > 4)
             nuThreads = 4;
         SgDebug() 

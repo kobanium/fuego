@@ -19,13 +19,10 @@
 #include <sys/times.h>
 #include <unistd.h>
 #endif
-#include <boost/date_time/posix_time/posix_time.hpp>
+#include <chrono>
 #include "SgException.h"
 
 using namespace std;
-using boost::posix_time::microsec_clock;
-using boost::posix_time::ptime;
-using boost::posix_time::time_duration;
 
 //----------------------------------------------------------------------------
 
@@ -35,7 +32,7 @@ SgTimeMode g_defaultMode = SG_TIME_REAL;
 
 bool g_isInitialized = false;
 
-ptime g_start;
+chrono::steady_clock::time_point g_start;
 
 #if ! WIN32
 clock_t g_ticksPerSecond;
@@ -52,7 +49,7 @@ void Init()
     g_ticksPerSecond = static_cast<clock_t>(ticksPerSecond);
     g_ticksPerMinute = 60 * g_ticksPerSecond;
 #endif
-    g_start = microsec_clock::universal_time();
+    g_start = chrono::steady_clock::now();
     g_isInitialized = true;
 }
 
@@ -126,8 +123,8 @@ double SgTime::Get(SgTimeMode mode)
         }
     case SG_TIME_REAL:
         {
-            time_duration diff = microsec_clock::universal_time() - g_start;
-            return double(diff.total_nanoseconds()) * 1e-9;
+            auto diff = chrono::steady_clock::now() - g_start;
+            return chrono::duration<double>(diff).count();
         }
     case SG_TIME_NONE:
         {

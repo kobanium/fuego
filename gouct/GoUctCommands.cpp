@@ -6,7 +6,6 @@
 #include "GoUctCommands.h"
 
 #include <fstream>
-#include <boost/format.hpp>
 #include "GoEyeUtil.h"
 #include "GoGame.h"
 #include "GoGtpCommandUtil.h"
@@ -29,7 +28,6 @@
 #include "SgUctTreeUtil.h"
 #include "SgWrite.h"
 
-using boost::format;
 using GoGtpCommandUtil::BlackWhiteArg;
 using GoGtpCommandUtil::EmptyPointArg;
 using GoGtpCommandUtil::PointArg;

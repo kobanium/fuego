@@ -10,7 +10,7 @@
 #ifndef GO_PATTERN_3x3_H
 #define GO_PATTERN_3x3_H
 
-#include <boost/array.hpp>
+#include <array>
 #include <vector>
 #include "GoBoard.h"
 #include "GoPatternBase.h"
@@ -79,11 +79,11 @@ namespace GoPattern3x3
     
     /** See m_edgeTable. */
     typedef SgArray<PatternInfo, POWER3_5> GoEdgePatternTable;
-    typedef boost::array<int, POWER3_5> EdgeCodeTable;
+    typedef std::array<int, POWER3_5> EdgeCodeTable;
     
     /** See m_table. */
     typedef SgArray<PatternInfo, POWER3_8> GoPatternTable;
-    typedef boost::array<int, POWER3_8> CenterCodeTable;
+    typedef std::array<int, POWER3_8> CenterCodeTable;
     
     template<class BOARD>
     int CodeOf8Neighbors(const BOARD& bd, SgPoint p);

@@ -25,36 +25,36 @@
 #include "SgStringUtil.h"
 //----------------------------------------------------------------------------
 /** The program directory. Used for finding data files */
-boost::filesystem::path s_programDir;
+std::filesystem::path s_programDir;
 
 /** The top-level source directory (fuego). Used for finding data files */
-boost::filesystem::path s_topSourceDir;
+std::filesystem::path s_topSourceDir;
 
 //----------------------------------------------------------------------------
 
-const boost::filesystem::path& SgPlatform::GetProgramDir()
+const std::filesystem::path& SgPlatform::GetProgramDir()
 {
 	return s_programDir;
 }
 
-void SgPlatform::SetProgramDir(const boost::filesystem::path& dir)
+void SgPlatform::SetProgramDir(const std::filesystem::path& dir)
 {
     s_programDir = dir;
 }
 
-const boost::filesystem::path& SgPlatform::GetTopSourceDir()
+const std::filesystem::path& SgPlatform::GetTopSourceDir()
 {
 	return s_topSourceDir;
 }
 
-void SgPlatform::SetTopSourceDir(const boost::filesystem::path& dir)
+void SgPlatform::SetTopSourceDir(const std::filesystem::path& dir)
 {
     s_topSourceDir = dir;
 }
 
 std::string SgPlatform::GetDataFileNativePath(const std::string& filename)
 {
-    const boost::filesystem::path& filePath = SgPlatform::GetTopSourceDir()
+    const std::filesystem::path& filePath = SgPlatform::GetTopSourceDir()
                                                 / "data" / filename;
     return SgStringUtil::GetNativeFileName(filePath);
 }

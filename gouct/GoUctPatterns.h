@@ -5,7 +5,7 @@
 #ifndef GOUCT_PATTERNS_H
 #define GOUCT_PATTERNS_H
 
-#include <boost/array.hpp>
+#include <array>
 #include <cstdio>
 #include <utility>
 #include <string>
