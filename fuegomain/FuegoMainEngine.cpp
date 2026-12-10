@@ -13,7 +13,7 @@
 //----------------------------------------------------------------------------
 
 FuegoMainEngine::FuegoMainEngine(int fixedBoardSize, const char* programPath,
-                                 bool noHandicap)
+                                 bool noHandicap, unsigned int threads)
     : GoGtpEngine(fixedBoardSize, programPath, false, noHandicap),
       m_uctCommands(Board(), m_player, Game()),
       m_autoBookCommands(Board(), m_player, m_autoBook),
@@ -25,7 +25,10 @@ FuegoMainEngine::FuegoMainEngine(int fixedBoardSize, const char* programPath,
     m_autoBookCommands.Register(*this); // temp. disable
     m_feCommands.Register(*this);
     Register("fuego-license", &FuegoMainEngine::CmdLicense, this);
-    SetPlayer(new PlayerType(Board()));
+    auto* player = new PlayerType(Board());
+    SetPlayer(player);
+    if (threads > 0)
+        player->Search().SetNumberThreads(threads);
 }
 
 FuegoMainEngine::~FuegoMainEngine()

@@ -68,6 +68,8 @@ struct CommandLineOptions {
 
     int m_maxGames;
 
+    int m_threads = 0;
+
     string m_config;
 
     const char* m_programPath;
@@ -94,6 +96,8 @@ void ParseOptions(int argc, char** argv, struct CommandLineOptions& options)
         ("srand", 
          po::value<int>(&options.m_srand)->default_value(0),
          "set random seed (-1:none, 0:time(0))")
+        ("threads,t", po::value<int>(&options.m_threads),
+         "number of UCT search threads (positive integer; default: automatic)")
         ("size", 
          po::value<int>(&options.m_fixedBoardSize)->default_value(0),
          "initial (and fixed) board size");
@@ -112,12 +116,14 @@ void ParseOptions(int argc, char** argv, struct CommandLineOptions& options)
                                      positional(positionalOptions).run(), vm);
         po::notify(vm);
     }
-    catch (...)
+    catch (const po::error& e)
     {
-        Help(normalOptions, std::cerr);
+        throw SgException(e.what());
     }
     if (vm.count("help"))
         Help(normalOptions, std::cout);
+    if (vm.count("threads") && options.m_threads < 1)
+        throw SgException("--threads must be a positive integer");
     if (vm.count("nobook"))
         options.m_useBook = false;
     if (vm.count("nohandicap"))
@@ -173,7 +179,7 @@ int main(int argc, char** argv)
         SgRandom::SetSeed(options.m_srand);
         FuegoMainEngine engine(options.m_fixedBoardSize,
                                options.m_programPath,
-                               ! options.m_allowHandicap);
+                               ! options.m_allowHandicap, options.m_threads);
         GoGtpAssertionHandler assertionHandler(engine);
         if (options.m_maxGames >= 0)
             engine.SetMaxClearBoard(options.m_maxGames);

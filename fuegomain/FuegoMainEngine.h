@@ -19,7 +19,7 @@ class FuegoMainEngine
 {
 public:
     FuegoMainEngine(int fixedBoardSize, const char* programPath = 0,
-                    bool noHandicap = false);
+                    bool noHandicap = false, unsigned int threads = 0);
 
     ~FuegoMainEngine();
 
