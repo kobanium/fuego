@@ -69,6 +69,8 @@ struct CommandLineOptions {
     int m_maxGames;
 
     int m_threads = 0;
+    int m_maxPlayouts = 0;
+    int m_maxNodes = 0;
 
     string m_config;
 
@@ -96,6 +98,10 @@ void ParseOptions(int argc, char** argv, struct CommandLineOptions& options)
         ("srand", 
          po::value<int>(&options.m_srand)->default_value(0),
          "set random seed (-1:none, 0:time(0))")
+        ("max-playouts", po::value<int>(&options.m_maxPlayouts),
+         "maximum UCT simulations per move (positive integer)")
+        ("max-nodes", po::value<int>(&options.m_maxNodes),
+         "maximum nodes per UCT tree, shared across search threads")
         ("threads,t", po::value<int>(&options.m_threads),
          "number of UCT search threads (positive integer; default: automatic)")
         ("size", 
@@ -124,6 +130,10 @@ void ParseOptions(int argc, char** argv, struct CommandLineOptions& options)
         Help(normalOptions, std::cout);
     if (vm.count("threads") && options.m_threads < 1)
         throw SgException("--threads must be a positive integer");
+    if (vm.count("max-playouts") && options.m_maxPlayouts < 1)
+        throw SgException("--max-playouts must be a positive integer");
+    if (vm.count("max-nodes") && options.m_maxNodes < 1)
+        throw SgException("--max-nodes must be a positive integer");
     if (vm.count("nobook"))
         options.m_useBook = false;
     if (vm.count("nohandicap"))
@@ -179,7 +189,8 @@ int main(int argc, char** argv)
         SgRandom::SetSeed(options.m_srand);
         FuegoMainEngine engine(options.m_fixedBoardSize,
                                options.m_programPath,
-                               ! options.m_allowHandicap, options.m_threads);
+                               ! options.m_allowHandicap, options.m_threads,
+                               options.m_maxPlayouts, options.m_maxNodes);
         GoGtpAssertionHandler assertionHandler(engine);
         if (options.m_maxGames >= 0)
             engine.SetMaxClearBoard(options.m_maxGames);

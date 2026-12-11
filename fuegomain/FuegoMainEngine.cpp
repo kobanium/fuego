@@ -13,7 +13,8 @@
 //----------------------------------------------------------------------------
 
 FuegoMainEngine::FuegoMainEngine(int fixedBoardSize, const char* programPath,
-                                 bool noHandicap, unsigned int threads)
+                                 bool noHandicap, unsigned int threads,
+                                 unsigned int maxPlayouts, std::size_t maxNodes)
     : GoGtpEngine(fixedBoardSize, programPath, false, noHandicap),
       m_uctCommands(Board(), m_player, Game()),
       m_autoBookCommands(Board(), m_player, m_autoBook),
@@ -27,8 +28,15 @@ FuegoMainEngine::FuegoMainEngine(int fixedBoardSize, const char* programPath,
     Register("fuego-license", &FuegoMainEngine::CmdLicense, this);
     auto* player = new PlayerType(Board());
     SetPlayer(player);
+    auto& search = player->Search();
+    if (maxNodes > 0 && maxNodes < (threads ? threads : search.NumberThreads()))
+        throw SgException("--max-nodes must allow at least one node per search thread");
     if (threads > 0)
-        player->Search().SetNumberThreads(threads);
+        search.SetNumberThreads(threads);
+    if (maxNodes > 0)
+        search.SetMaxNodes(maxNodes);
+    if (maxPlayouts > 0)
+        player->SetMaxGames(maxPlayouts);
 }
 
 FuegoMainEngine::~FuegoMainEngine()

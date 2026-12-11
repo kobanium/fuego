@@ -19,7 +19,8 @@ class FuegoMainEngine
 {
 public:
     FuegoMainEngine(int fixedBoardSize, const char* programPath = 0,
-                    bool noHandicap = false, unsigned int threads = 0);
+                    bool noHandicap = false, unsigned int threads = 0,
+                    unsigned int maxPlayouts = 0, std::size_t maxNodes = 0);
 
     ~FuegoMainEngine();
 
